@@ -18,3 +18,11 @@ def test_get_nonexistent_order_returns_404(page):
         )
         assert response.status == 404
         assert response.json()["error"] == "Product not found"
+
+        @pytest.mark.regression
+        @pytest.mark.api
+        def test_create_order_zero_quantity_is_rejected(page):
+            response = page.request.post(
+                f"{BASE_URL}/api/orders",
+                data={"product_id": 1, "quantity": 0},
+            )
