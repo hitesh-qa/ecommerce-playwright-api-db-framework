@@ -13,3 +13,17 @@ This is the second version of my earlier project, [ecommerce-playwright-pom-fram
 - **3 API tests** that check how the shop's order API handles bad input.
 
 By marker: 7 smoke tests and 18 regression tests. The `api` and `db` markers select the tests that touch the API and the database.
+
+## Why I built my own backend
+
+SauceDemo is a front-end-only demo. It has no real API and no database, so there is nothing to check at the API or SQL level.
+
+So I built a deliberately small shop app in `demo_app/` with real endpoints and real tables. That lets the framework test something real at every level, instead of faking API and database checks against a site that has neither.
+
+The shop app:
+
+- **Flask** serves a product page, an order form and an order confirmation page.
+- **SQLite** stores `users`, `products`, `orders` and `payments`. All queries are plain parameterized SQL (`sqlite3`), with no ORM.
+- **API endpoints:** `GET /api/products`, `GET /api/orders/<id>`, `POST /api/orders`.
+
+## The main test: UI, API and database must agree
