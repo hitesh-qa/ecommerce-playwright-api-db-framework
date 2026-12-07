@@ -27,3 +27,23 @@ The shop app:
 - **API endpoints:** `GET /api/products`, `GET /api/orders/<id>`, `POST /api/orders`.
 
 ## The main test: UI, API and database must agree
+
+`tests/ui/demo_app/test_place_order.py` places an order through the browser (2 x Wireless Mouse) and then checks the same order three ways:
+
+1. **UI:** the confirmation page shows the order id, status `confirmed` and the right total.
+2. **API:** `GET /api/orders/<id>` returns the same status, total and quantity.
+3. **Database:** a SQL query on `orders` and `payments` finds the same order, with the payment marked `paid` for the same amount.
+
+If the UI shows one thing and the database holds another, this test fails. That kind of mismatch is exactly what a UI-only suite cannot see.
+
+## API validation tests
+
+`tests/api/test_order_validation.py` sends bad requests with Playwright's request API and checks both the status code and the JSON error message:
+
+- Looking up an order that does not exist returns 404, "Order not found".
+- Ordering a product that does not exist returns 404, "Product not found".
+- Ordering with quantity 0 returns 400, "Quantity must be at least 1".
+
+The zero-quantity test failed the first time I ran it, because the endpoint accepted quantity 0 and returned 201. I added server-side validation and the test now passes.
+
+## How the framework works
