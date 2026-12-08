@@ -47,3 +47,44 @@ If the UI shows one thing and the database holds another, this test fails. That 
 The zero-quantity test failed the first time I ran it, because the endpoint accepted quantity 0 and returned 201. I added server-side validation and the test now passes.
 
 ## How the framework works
+
+- **Self-starting backend.** The root `conftest.py` has a session-wide fixture that rebuilds the database from `schema.sql` and `seed_data.sql`, starts the Flask app on port 5000, waits until it responds, and stops it when the run ends. Nothing has to be started by hand, and a fresh clone has no database file to depend on.
+- **Known starting data.** The database is reset at the start of every run, so tests do not depend on leftovers from earlier runs.
+- **Page Object Model.** Locators and actions live in `pages/`. Tests read as plain steps. Navigation actions wait for the page they lead to, so a test never reads a half-loaded page.
+- **Failure screenshots.** When a UI test fails, a screenshot is saved to `screenshots/<test name>.png`.
+- **Markers.** `smoke`, `regression`, `login`, `products`, `cart`, `api` and `db` (defined in `pytest.ini`) let you run slices of the suite.
+
+## Project structure
+
+```
+ecommerce-playwright-api-db-framework/
+├── demo_app/            Flask + SQLite shop (app.py, db.py, schema.sql, seed_data.sql, templates/)
+├── pages/
+│   ├── saucedemo/       Page objects for SauceDemo (base, login, home, product, cart)
+│   └── demo_app/        Page objects for the shop app
+├── tests/
+│   ├── api/             API validation tests
+│   └── ui/
+│       ├── saucedemo/   20 UI tests (login, products, cart)
+│       └── demo_app/    Homepage test and the UI -> API -> DB test
+├── test_data/           Shared test data
+├── utils/               Helper functions
+├── conftest.py          Starts the shop app and resets the database
+├── pytest.ini           Marker definitions
+└── requirements.txt
+```
+
+## Getting started
+
+You need Python 3 (developed on 3.14, on Windows). The SauceDemo tests also need an internet connection.
+
+```
+git clone https://github.com/hitesh-qa/ecommerce-playwright-api-db-framework.git
+cd ecommerce-playwright-api-db-framework
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+```
+
+## Running the tests
