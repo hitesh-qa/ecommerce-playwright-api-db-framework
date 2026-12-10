@@ -88,3 +88,28 @@ playwright install chromium
 ```
 
 ## Running the tests
+
+```
+pytest tests/ -v                      # everything
+pytest -m smoke -v                    # quick sanity checks
+pytest -m regression -v               # full regression
+pytest -m api -v                      # tests that call the API
+pytest -m db -v                       # tests that check the database
+pytest tests/ui/saucedemo -v          # SauceDemo UI tests only
+pytest tests/ui/saucedemo --headed    # watch the browser
+```
+
+Port 5000 must be free, because the shop app starts there during the run.
+
+## Roadmap (planned, not built yet)
+
+- Logging to a file, to trace where and when a run fails.
+- Dedicated database tests in `tests/db/`.
+- Allure reports.
+- Parallel runs with pytest-xdist. This needs a separate database per worker, because all tests currently share one SQLite file and one app on port 5000.
+- Cross-browser runs (Firefox and WebKit).
+- A GitHub Actions pipeline that runs the suite on every push.
+
+## Tech stack
+
+Python, pytest, Playwright (sync API) with pytest-playwright, Page Object Model, Flask, SQLite.
